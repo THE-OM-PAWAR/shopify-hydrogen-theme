@@ -1,15 +1,20 @@
 import React from 'react';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { useCartStore } from '../../store/cartStore';
+import { useAuthStore } from '../../store/authStore';
 import { formatPrice } from '../../utils/formatPrice';
 
 export function CartDrawer() {
   const { cart, isOpen, closeCart, updateCartLine, removeFromCart, isLoading } = useCartStore();
+  const { isAuthenticated } = useAuthStore();
 
   if (!isOpen) return null;
 
   const handleCheckout = () => {
-    if (cart?.checkoutUrl) {
+    if (isAuthenticated) {
+      // Custom checkout will be handled by CheckoutModal in Header
+      closeCart();
+    } else if (cart?.checkoutUrl) {
       window.open(cart.checkoutUrl, '_self');
     }
   };
@@ -155,11 +160,11 @@ export function CartDrawer() {
                 disabled={isLoading}
                 className="w-full bg-blue-600 text-white py-3 px-4 rounded-md font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                Checkout
+                {isAuthenticated ? 'Proceed to Checkout' : 'Checkout with Shopify'}
               </button>
 
               <p className="text-xs text-gray-500 text-center">
-                Shipping and taxes calculated at checkout
+                {isAuthenticated ? 'Complete your order with our secure checkout' : 'Shipping and taxes calculated at checkout'}
               </p>
             </div>
           )}

@@ -1,19 +1,44 @@
 import React, { useState } from 'react';
 import { Search, ShoppingCart, Menu, X, User, Heart } from 'lucide-react';
 import { useCartStore } from '../../store/cartStore';
+import { useAuthStore } from '../../store/authStore';
+import { LoginModal } from '../Auth/LoginModal';
+import { RegisterModal } from '../Auth/RegisterModal';
+import { CheckoutModal } from '../Checkout/CheckoutModal';
 
 interface HeaderProps {
   onSearchChange?: (query: string) => void;
+  onAccountClick?: () => void;
 }
 
-export function Header({ onSearchChange }: HeaderProps) {
+export function Header({ onSearchChange, onAccountClick }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const { cart, toggleCart, openCart } = useCartStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearchChange?.(searchQuery);
+  };
+
+  const handleCartClick = () => {
+    if (isAuthenticated) {
+      setShowCheckoutModal(true);
+    } else {
+      toggleCart();
+    }
+  };
+
+  const handleAccountClick = () => {
+    if (isAuthenticated) {
+      onAccountClick?.();
+    } else {
+      setShowLoginModal(true);
+    }
   };
 
   const cartItemCount = cart?.totalQuantity || 0;
@@ -74,12 +99,52 @@ export function Header({ onSearchChange }: HeaderProps) {
 
               {/* Account */}
               <button className="p-2 text-gray-700 hover:text-gray-900 transition-colors">
-                <User className="h-5 w-5" />
+                {isAuthenticated ? (
+                  <div className="relative group">
+                    <button
+                      onClick={handleAccountClick}
+                      className="p-2 text-gray-700 hover:text-gray-900 transition-colors"
+                    >
+                      <User className="h-5 w-5" />
+                    </button>
+                    
+                    {/* Account Dropdown */}
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                      <div className="py-2">
+                        <div className="px-4 py-2 border-b border-gray-100">
+                          <p className="text-sm font-medium text-gray-900">
+                            {user?.firstName} {user?.lastName}
+                          </p>
+                          <p className="text-xs text-gray-600">{user?.email}</p>
+                        </div>
+                        <button
+                          onClick={handleAccountClick}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          My Account
+                        </button>
+                        <button
+                          onClick={logout}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleAccountClick}
+                    className="p-2 text-gray-700 hover:text-gray-900 transition-colors"
+                  >
+                    <User className="h-5 w-5" />
+                  </button>
+                )}
               </button>
 
               {/* Cart */}
               <button
-                onClick={toggleCart}
+                onClick={handleCartClick}
                 className="p-2 text-gray-700 hover:text-gray-900 transition-colors relative"
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -138,6 +203,30 @@ export function Header({ onSearchChange }: HeaderProps) {
           </div>
         </div>
       )}
+
+      {/* Modals */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onSwitchToRegister={() => {
+          setShowLoginModal(false);
+          setShowRegisterModal(true);
+        }}
+      />
+      
+      <RegisterModal
+        isOpen={showRegisterModal}
+        onClose={() => setShowRegisterModal(false)}
+        onSwitchToLogin={() => {
+          setShowRegisterModal(false);
+          setShowLoginModal(true);
+        }}
+      />
+      
+      <CheckoutModal
+        isOpen={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+      />
     </>
   );
 }
