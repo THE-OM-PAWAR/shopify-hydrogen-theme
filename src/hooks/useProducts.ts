@@ -8,6 +8,7 @@ interface UseProductsOptions {
   first?: number;
   query?: string;
   sortKey?: 'TITLE' | 'PRICE' | 'CREATED_AT' | 'UPDATED_AT' | 'BEST_SELLING' | 'RELEVANCE';
+  reverse?: boolean;
 }
 
 export function useProducts(options: UseProductsOptions = {}) {
@@ -17,12 +18,14 @@ export function useProducts(options: UseProductsOptions = {}) {
   const [hasNextPage, setHasNextPage] = useState(false);
   const [endCursor, setEndCursor] = useState<string | null>(null);
 
-  const { first = 12, query, sortKey = 'CREATED_AT' } = options;
+  const { first = 12, query, sortKey = 'CREATED_AT', reverse = false } = options;
 
   const fetchProducts = async (after?: string, reset = false) => {
     try {
       setLoading(true);
       setError(null);
+
+      console.log('Fetching products with options:', { first, after, query, sortKey, reverse });
 
       const response = await shopifyFetch<ProductsResponse>({
         query: GET_PRODUCTS,
@@ -31,8 +34,11 @@ export function useProducts(options: UseProductsOptions = {}) {
           after,
           query,
           sortKey,
+          reverse,
         },
       });
+
+      console.log('Products response:', response);
 
       const newProducts = response.products.nodes;
       
@@ -45,6 +51,7 @@ export function useProducts(options: UseProductsOptions = {}) {
       setHasNextPage(response.products.pageInfo.hasNextPage);
       setEndCursor(response.products.pageInfo.endCursor || null);
     } catch (err) {
+      console.error('Error fetching products:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch products');
     } finally {
       setLoading(false);
@@ -63,7 +70,7 @@ export function useProducts(options: UseProductsOptions = {}) {
 
   useEffect(() => {
     fetchProducts(undefined, true);
-  }, [query, sortKey]);
+  }, [query, sortKey, reverse]);
 
   return {
     products,

@@ -47,6 +47,7 @@ export function ShopPage({ searchQuery, onProductClick }: ShopPageProps) {
   const { products, loading, error, hasNextPage, loadMore } = useProducts({
     query: buildSearchQuery(),
     sortKey: filters.sortBy as any,
+    reverse: filters.sortBy === 'PRICE' ? false : true,
     first: 12,
   });
 
@@ -55,6 +56,16 @@ export function ShopPage({ searchQuery, onProductClick }: ShopPageProps) {
     new Set(products.flatMap(product => product.tags))
   ).sort();
 
+  // Debug logging
+  React.useEffect(() => {
+    console.log('ShopPage state:', { 
+      products: products.length, 
+      loading, 
+      error, 
+      searchQuery,
+      query: buildSearchQuery()
+    });
+  }, [products, loading, error, searchQuery]);
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Page Header */}

@@ -88,8 +88,8 @@ export const PRODUCT_FRAGMENT = `
 `;
 
 export const GET_PRODUCTS = `
-  query GetProducts($first: Int!, $after: String, $query: String, $sortKey: ProductSortKeys) {
-    products(first: $first, after: $after, query: $query, sortKey: $sortKey) {
+  query GetProducts($first: Int!, $after: String, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
+    products(first: $first, after: $after, query: $query, sortKey: $sortKey, reverse: $reverse) {
       pageInfo {
         hasNextPage
         hasPreviousPage

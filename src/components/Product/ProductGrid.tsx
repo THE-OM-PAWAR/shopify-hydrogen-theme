@@ -9,6 +9,12 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({ products, loading, onProductClick }: ProductGridProps) {
+  console.log('ProductGrid render:', { 
+    productsCount: products.length, 
+    loading, 
+    firstProduct: products[0]?.title 
+  });
+
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
